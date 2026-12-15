@@ -1,10 +1,11 @@
 const fs = require('fs');
 const path = require('path');
-const os = require('os');
 
 const source = path.resolve(__dirname, '..');
 const destination = path.join(__dirname, 'bundle');
-const staging = path.join(os.tmpdir(), `dentiq-stage-${process.pid}`);
+// Keep staging on the same drive as the destination. os.tmpdir() may point
+// to C: while GitHub-hosted workspaces are on D:, causing EXDEV on rename.
+const staging = path.join(__dirname, `.dentiq-stage-${process.pid}`);
 
 if (fs.existsSync(destination)) fs.rmSync(destination, { recursive: true, force: true });
 if (fs.existsSync(staging)) fs.rmSync(staging, { recursive: true, force: true });
@@ -21,6 +22,11 @@ function shouldCopy(sourcePath) {
   return true;
 }
 
-fs.cpSync(source, staging, { recursive: true, filter: shouldCopy });
-fs.renameSync(staging, destination);
-console.log(`Staged Dentiq project from ${source} to ${destination}`);
+try {
+  fs.cpSync(source, staging, { recursive: true, filter: shouldCopy });
+  fs.renameSync(staging, destination);
+  console.log(`Staged Dentiq project from ${source} to ${destination}`);
+} catch (error) {
+  fs.rmSync(staging, { recursive: true, force: true });
+  throw error;
+}
