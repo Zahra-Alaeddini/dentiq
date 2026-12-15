@@ -3,9 +3,9 @@ const path = require('path');
 
 const source = path.resolve(__dirname, '..');
 const destination = path.join(__dirname, 'bundle');
-// Keep staging on the same drive as the destination. os.tmpdir() may point
-// to C: while GitHub-hosted workspaces are on D:, causing EXDEV on rename.
-const staging = path.join(__dirname, `.dentiq-stage-${process.pid}`);
+// Stage beside the repository root: this is on the same volume as bundle,
+// but is NOT inside source (fs.cpSync rejects copying a directory into itself).
+const staging = path.join(path.dirname(source), `.dentiq-stage-${process.pid}`);
 
 if (fs.existsSync(destination)) fs.rmSync(destination, { recursive: true, force: true });
 if (fs.existsSync(staging)) fs.rmSync(staging, { recursive: true, force: true });
