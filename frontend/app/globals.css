@@ -1,0 +1,230 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --neon-violet: #a855f7;
+  --neon-fuchsia: #d946ef;
+  --bg-deep: #07050f;
+}
+
+html,
+body {
+  background: var(--bg-deep);
+  color: #f5f3ff;
+  font-family: Inter, Vazirmatn, "Segoe UI", Tahoma, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100%;
+}
+
+/* ---------- STATIC background (no motion) ---------- */
+.bg-radial {
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(168, 85, 247, 0.26), transparent 55%),
+    radial-gradient(ellipse 45% 35% at 100% 0%, rgba(217, 70, 239, 0.1), transparent 50%),
+    radial-gradient(ellipse 40% 30% at 0% 100%, rgba(99, 102, 241, 0.12), transparent 50%),
+    #07050f;
+}
+
+.bg-grid {
+  background-image:
+    linear-gradient(rgba(168, 85, 247, 0.075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 85, 247, 0.075) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 40%, #000 15%, transparent 78%);
+}
+
+.bg-mesh {
+  background-image:
+    linear-gradient(115deg, transparent 42%, rgba(168, 85, 247, 0.045) 48%, transparent 54%),
+    linear-gradient(-115deg, transparent 42%, rgba(129, 140, 248, 0.04) 50%, transparent 58%);
+  background-size: 110px 110px, 90px 90px;
+}
+
+.bg-dental {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cpath fill='none' stroke='%23a855f7' stroke-opacity='0.07' stroke-width='1.15' d='M50 32c-7 0-14 6-14 16 0 12 5 26 7 40 1 7 4 12 7 12s6-4 7-9c1-6 2-14 5-14s4 8 5 14c1 5 4 9 7 9s6-5 7-12c2-14 7-28 7-40 0-10-7-16-14-16-5 0-8 2-11 6-3-4-7-6-12-6z'/%3E%3C/svg%3E");
+  background-size: 140px 140px;
+}
+
+/* ---------- Floating physical objects ---------- */
+.float-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+  perspective: 900px;
+}
+
+.float-tooth {
+  position: absolute;
+  width: var(--size, 72px);
+  height: calc(var(--size, 72px) * 1.25);
+  transform-style: preserve-3d;
+  animation: floatY var(--dur, 9s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  opacity: 0.85;
+  filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.45));
+}
+
+.float-tooth svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.float-orb {
+  position: absolute;
+  width: var(--size, 120px);
+  height: var(--size, 120px);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.35), transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(217, 70, 239, 0.55), rgba(88, 28, 135, 0.15) 70%, transparent 75%);
+  box-shadow:
+    0 0 40px rgba(168, 85, 247, 0.35),
+    inset 0 0 30px rgba(255, 255, 255, 0.08);
+  animation: floatY var(--dur, 11s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  opacity: 0.55;
+}
+
+.float-ring {
+  position: absolute;
+  width: var(--size, 100px);
+  height: var(--size, 100px);
+  border-radius: 50%;
+  border: 1.5px solid rgba(192, 132, 252, 0.35);
+  box-shadow:
+    0 0 20px rgba(168, 85, 247, 0.25),
+    inset 0 0 20px rgba(168, 85, 247, 0.1);
+  animation: floatY var(--dur, 13s) ease-in-out infinite, spinSlow 28s linear infinite;
+  animation-delay: var(--delay, 0s);
+  opacity: 0.5;
+}
+
+@keyframes floatY {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--rot, -8deg));
+  }
+  50% {
+    transform: translate3d(0, -18px, 0) rotate(calc(var(--rot, -8deg) + 4deg));
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Prefer reduced motion: freeze floats */
+@media (prefers-reduced-motion: reduce) {
+  .float-tooth,
+  .float-orb,
+  .float-ring {
+    animation: none !important;
+  }
+}
+
+.neon-border {
+  box-shadow:
+    0 0 0 1px rgba(168, 85, 247, 0.22),
+    0 0 28px rgba(168, 85, 247, 0.08),
+    0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.neon-text {
+  background: linear-gradient(135deg, #f5f3ff 0%, #e9d5ff 40%, #c084fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(168, 85, 247, 0.35);
+  border-radius: 3px;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f5f3ff;
+  -webkit-box-shadow: 0 0 0px 1000px #120a1c inset;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+.page-enter {
+  animation: fadeUp 0.55s ease-out both;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* Dentiq product UI layer: calm clinical surfaces, crisp hierarchy and accessible focus. */
+:root {
+  --dentiq-bg: #07111d;
+  --dentiq-panel: rgba(15, 29, 45, .88);
+  --dentiq-line: rgba(160, 190, 211, .14);
+  --dentiq-teal: #42d6c3;
+  --dentiq-muted: #9aadc1;
+}
+.dentiq-app {
+  background: radial-gradient(ellipse at 50% -18%, rgba(35, 115, 123, .22), transparent 55%),
+              radial-gradient(ellipse at 100% 15%, rgba(42, 91, 132, .12), transparent 38%),
+              var(--dentiq-bg) !important;
+  min-height: 100vh;
+}
+.dentiq-app .app-header {
+  background: rgba(7, 17, 29, .82) !important;
+  border-color: var(--dentiq-line) !important;
+  box-shadow: 0 1px 0 rgba(255,255,255,.025);
+}
+.dentiq-app .app-header a > div {
+  background: linear-gradient(135deg, #42d6c3, #247f91) !important;
+  color: #04131a !important;
+  box-shadow: 0 7px 22px rgba(66,214,195,.16);
+}
+.dentiq-app .app-header a span { letter-spacing: -.025em; font-size: 15px; }
+.dentiq-app .app-main { padding-top: clamp(24px, 4vw, 48px); padding-bottom: 64px; }
+.dentiq-app .rounded-2xl.border,
+.dentiq-app .rounded-xl.border {
+  border-color: var(--dentiq-line) !important;
+  background-color: var(--dentiq-panel) !important;
+  box-shadow: 0 14px 40px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.025);
+  backdrop-filter: blur(18px);
+}
+.dentiq-app button { transition: transform .18s ease, border-color .18s ease, background-color .18s ease; }
+.dentiq-app button:focus-visible, .dentiq-app input:focus-visible, .dentiq-app textarea:focus-visible {
+  outline: 2px solid var(--dentiq-teal); outline-offset: 3px;
+}
+.dentiq-app button:active { transform: translateY(1px); }
+.dentiq-app .text-mist { color: var(--dentiq-muted) !important; }
+.dentiq-app .bg-snow { background-color: #e8f4f4 !important; }
+.dentiq-app .text-void { color: #07111d !important; }
+@media (max-width: 760px) {
+  .dentiq-app .app-main { padding-left: 16px; padding-right: 16px; }
+  .dentiq-app .app-header > div { padding-left: 16px; padding-right: 16px; }
+}
