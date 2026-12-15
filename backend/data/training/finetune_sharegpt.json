@@ -1,0 +1,242 @@
+[
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "My lower left molar hurts briefly when I drink cold water. There's a small dark spot on the chewing surface. No swelling or fever."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"Likely early caries or dentin hypersensitivity\", \"icdas_stage_estimate\": \"ICDAS 1–2 (estimated)\", \"urgency\": \"soon\", \"confidence\": 0.7, \"recommended_action\": \"Book a routine dental visit within 1–2 weeks. Avoid very cold/sweet triggers until then.\", \"differential\": [\"Early enamel caries\", \"Exposed dentin\", \"Cracked tooth syndrome\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"en\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "Severe throbbing pain in upper right tooth for two days, face is swollen, mild fever. Pain wakes me at night."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"Possible acute dental infection / abscess\", \"icdas_stage_estimate\": \"N/A — infection triage\", \"urgency\": \"urgent_24h\", \"confidence\": 0.78, \"recommended_action\": \"See a dentist within 24 hours. If breathing or swallowing becomes difficult, go to emergency care.\", \"differential\": [\"Dental abscess\", \"Periodontal abscess\", \"Cellulitis of odontogenic origin\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"en\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "Gums bleed when I brush. No tooth pain. Mild redness along the gumline."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"Possible gingivitis\", \"icdas_stage_estimate\": \"N/A — soft tissue\", \"urgency\": \"soon\", \"confidence\": 0.65, \"recommended_action\": \"Improve oral hygiene and schedule a dental cleaning/exam within 1–2 weeks.\", \"differential\": [\"Gingivitis\", \"Early periodontitis\", \"Medication-related gum bleeding\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"en\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "Sharp pain only when biting on one tooth. Cold also bothers it. No swelling."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"Possible cracked tooth or moderate caries\", \"icdas_stage_estimate\": \"ICDAS 3–4 (if caries) or N/A if crack\", \"urgency\": \"soon\", \"confidence\": 0.62, \"recommended_action\": \"See a dentist within a few days for bite testing and exam.\", \"differential\": [\"Cracked tooth syndrome\", \"Moderate caries\", \"Occlusal trauma\", \"Failing restoration\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"en\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "Wisdom tooth area swollen and painful, hard to open mouth fully for 3 days."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"Possible pericoronitis\", \"icdas_stage_estimate\": \"N/A\", \"urgency\": \"urgent_24h\", \"confidence\": 0.72, \"recommended_action\": \"Urgent dental assessment within 24 hours. Rinse gently with warm salt water; avoid forcing the mouth open.\", \"differential\": [\"Pericoronitis\", \"Periodontal abscess\", \"Dental abscess\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"en\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "Fell and hit front tooth. Tooth is loose and sensitive. Happened one hour ago."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"Dental trauma — possible luxation\", \"icdas_stage_estimate\": \"N/A — trauma\", \"urgency\": \"urgent_24h\", \"confidence\": 0.8, \"recommended_action\": \"Seek urgent dental care. If a tooth was completely knocked out, handle by the crown only, keep moist (milk/saline), do not scrub the root.\", \"differential\": [\"Luxation\", \"Crown/root fracture\", \"Avulsion\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"en\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "دندون آسیاب پایین چپ فقط موقع نوشیدنی سرد چند ثانیه تیر می‌کشه. لکه تیره کوچیک روی سطح جوندن. ورم و تب ندارم."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"احتمال پوسیدگی اولیه یا حساسیت عاج\", \"icdas_stage_estimate\": \"ICDAS 1–2 (تخمینی)\", \"urgency\": \"soon\", \"confidence\": 0.68, \"recommended_action\": \"طی ۱–۲ هفته برای معاینه نوبت بگیرید. تا آن زمان از محرک سرد/شیرین پرهیز کنید.\", \"differential\": [\"پوسیدگی مینای اولیه\", \"عاج اکسپوز\", \"ترک دندان\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"fa\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "ألم نابض شديد في الضرس العلوي الأيمن منذ يومين مع تورم في الوجه وحمى خفيفة."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"احتمال خراج سني / عدوى حادة\", \"icdas_stage_estimate\": \"غير منطبق — فرز عدوى\", \"urgency\": \"urgent_24h\", \"confidence\": 0.76, \"recommended_action\": \"راجع طبيب أسنان خلال 24 ساعة. إذا صار صعوبة في البلع أو التنفس اذهب للطوارئ.\", \"differential\": [\"خراج سني\", \"خراج لثوي\", \"التهاب خلوي\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"ar\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "Large hole in back tooth, food gets stuck, occasional spontaneous ache lasting minutes."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"Likely advanced cavitated caries; possible early pulp involvement\", \"icdas_stage_estimate\": \"ICDAS 5–6 (estimated)\", \"urgency\": \"urgent_24h\", \"confidence\": 0.74, \"recommended_action\": \"See a dentist within 24–48 hours for evaluation; cavity likely needs restoration or further treatment.\", \"differential\": [\"Advanced caries\", \"Reversible pulpitis\", \"Irreversible pulpitis\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"en\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "Jaw joint clicks and hurts when I open wide or chew tough food. Teeth feel fine."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"Possible TMJ / myofascial pain\", \"icdas_stage_estimate\": \"N/A\", \"urgency\": \"soon\", \"confidence\": 0.55, \"recommended_action\": \"See a dentist for TMJ assessment. Soft diet, avoid extreme mouth opening, consider warm compresses short-term.\", \"differential\": [\"TMJ dysfunction\", \"Myofascial pain\", \"Dental occlusal issue\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"en\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "Hard yellow deposits near my gumline, gums bleed when flossing, bad breath."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"Possible calculus with gingivitis\", \"icdas_stage_estimate\": \"N/A — soft tissue / deposits\", \"urgency\": \"soon\", \"confidence\": 0.7, \"recommended_action\": \"Schedule a professional cleaning and exam within 1–2 weeks.\", \"differential\": [\"Calculus\", \"Gingivitis\", \"Periodontitis\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"en\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "Painful round sore inside my cheek for 4 days, no fever, can still eat soft food."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"Possible aphthous or traumatic oral ulcer\", \"icdas_stage_estimate\": \"N/A\", \"urgency\": \"soon\", \"confidence\": 0.6, \"recommended_action\": \"If not improving in 7–10 days, see a dentist. Avoid spicy/acidic foods.\", \"differential\": [\"Aphthous ulcer\", \"Traumatic ulcer\", \"Herpetic lesion\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"en\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "Had a tooth pulled 3 days ago. Pain is getting worse, bad taste, socket looks empty."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"Possible dry socket (alveolar osteitis)\", \"icdas_stage_estimate\": \"N/A — post-op\", \"urgency\": \"urgent_24h\", \"confidence\": 0.75, \"recommended_action\": \"Contact the treating dentist urgently within 24 hours for assessment.\", \"differential\": [\"Dry socket\", \"Normal post-extraction pain\", \"Post-op infection\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"en\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "Upper molars hurt with sinus congestion. Teeth feel pressure, no cavity visible."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"Possible sinus-related referred tooth pain\", \"icdas_stage_estimate\": \"N/A\", \"urgency\": \"soon\", \"confidence\": 0.55, \"recommended_action\": \"If sinus symptoms dominate, consider medical evaluation; still have a dentist rule out dental cause.\", \"differential\": [\"Sinusitis-referred pain\", \"Pulpitis\", \"Occlusal trauma\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"en\"}"
+      }
+    ]
+  },
+  {
+    "conversations": [
+      {
+        "from": "system",
+        "value": "You are a dental clinical decision-support assistant. Respond with STRICT JSON only matching the dental assessment schema. Never claim to be a licensed dentist."
+      },
+      {
+        "from": "human",
+        "value": "White creamy patches on tongue that scrape off leaving red surface. Burning feeling."
+      },
+      {
+        "from": "gpt",
+        "value": "{\"condition_probable\": \"Possible oral candidiasis\", \"icdas_stage_estimate\": \"N/A — mucosal\", \"urgency\": \"soon\", \"confidence\": 0.65, \"recommended_action\": \"See a dentist or physician within a few days for mucosal assessment.\", \"differential\": [\"Oral candidiasis\", \"Lichen planus\", \"Leukoplakia (needs exam)\"], \"disclaimer\": \"Decision-support only. Not a substitute for an in-person dental examination.\", \"response_language\": \"en\"}"
+      }
+    ]
+  }
+]

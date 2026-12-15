@@ -1,0 +1,2510 @@
+{
+  "meta": {
+    "version": "3.0.0",
+    "purpose": "Dental clinical decision-support knowledge graph for RAG + training",
+    "disclaimer": "Educational / CDS only. Not a substitute for licensed dental care. Review by a dentist required before clinical use.",
+    "sources": [
+      "ICDAS / ICCMS public framework",
+      "NHS dental abscess guidance (public)",
+      "Standard oral medicine triage patterns (public educational sources)",
+      "WHO oral health basic methods (conceptual)"
+    ],
+    "public_image_datasets_for_vision_training": [
+      {
+        "name": "Oral Diseases (Kaggle)",
+        "url": "https://www.kaggle.com/datasets/salmansajid05/oral-diseases",
+        "classes": [
+          "Calculus",
+          "Caries",
+          "Gingivitis",
+          "Ulcers",
+          "Tooth Discoloration",
+          "Hypodontia"
+        ],
+        "approx_size": "~10k-11k RGB images",
+        "use": "Image classification fine-tune for Phase 3 vision"
+      },
+      {
+        "name": "AlphaDent",
+        "url": "https://arxiv.org/abs/2507.22512",
+        "classes": [
+          "Abrasion",
+          "Filling",
+          "Crown",
+          "Caries class 1+",
+          "segmentation masks"
+        ],
+        "approx_size": "~1200 high-res photos, 295 patients",
+        "use": "Instance segmentation of pathology"
+      },
+      {
+        "name": "CariesXrays",
+        "url": "https://github.com/Binz-Chen/AAAI2024_CariesXrays",
+        "classes": [
+          "caries on panoramic X-ray"
+        ],
+        "approx_size": "6000 panoramic X-rays, 13783 caries instances",
+        "use": "Radiograph detection (not phone photos)"
+      },
+      {
+        "name": "Intraoral caries annotated (Zenodo)",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12297690/",
+        "approx_size": "6313 images, YOLO/COCO labels",
+        "use": "Caries detection from intraoral photos"
+      },
+      {
+        "name": "COde multimodal (HuggingFace)",
+        "url": "https://doi.org/10.57967/hf/6421",
+        "approx_size": "50k photos + 8k radiographs + text records",
+        "use": "Vision-language / report generation research"
+      }
+    ],
+    "expanded": true,
+    "notes": "Expanded for local 16GB deploy + Ollama + literature-aware RAG anchors"
+  },
+  "nodes": [
+    {
+      "id": "cond.caries_early",
+      "type": "Condition",
+      "label": "Early enamel caries / white spot",
+      "props": {
+        "icdas": [
+          "1",
+          "2"
+        ]
+      }
+    },
+    {
+      "id": "cond.caries_moderate",
+      "type": "Condition",
+      "label": "Moderate caries with enamel breakdown or dentin shadow",
+      "props": {
+        "icdas": [
+          "3",
+          "4"
+        ]
+      }
+    },
+    {
+      "id": "cond.caries_advanced",
+      "type": "Condition",
+      "label": "Advanced cavitated caries",
+      "props": {
+        "icdas": [
+          "5",
+          "6"
+        ]
+      }
+    },
+    {
+      "id": "cond.dentin_hypersensitivity",
+      "type": "Condition",
+      "label": "Dentin hypersensitivity",
+      "props": {}
+    },
+    {
+      "id": "cond.pulpitis_reversible",
+      "type": "Condition",
+      "label": "Possible reversible pulpitis",
+      "props": {}
+    },
+    {
+      "id": "cond.pulpitis_irreversible",
+      "type": "Condition",
+      "label": "Possible irreversible pulpitis",
+      "props": {}
+    },
+    {
+      "id": "cond.dental_abscess",
+      "type": "Condition",
+      "label": "Possible dental abscess / acute odontogenic infection",
+      "props": {}
+    },
+    {
+      "id": "cond.periodontal_abscess",
+      "type": "Condition",
+      "label": "Possible periodontal abscess",
+      "props": {}
+    },
+    {
+      "id": "cond.gingivitis",
+      "type": "Condition",
+      "label": "Gingivitis / gingival inflammation",
+      "props": {}
+    },
+    {
+      "id": "cond.periodontitis_suspect",
+      "type": "Condition",
+      "label": "Possible periodontitis",
+      "props": {}
+    },
+    {
+      "id": "cond.pericoronitis",
+      "type": "Condition",
+      "label": "Possible pericoronitis (erupting/wisdom tooth)",
+      "props": {}
+    },
+    {
+      "id": "cond.cracked_tooth",
+      "type": "Condition",
+      "label": "Possible cracked tooth syndrome",
+      "props": {}
+    },
+    {
+      "id": "cond.trauma",
+      "type": "Condition",
+      "label": "Dental trauma",
+      "props": {}
+    },
+    {
+      "id": "cond.tmj_myofascial",
+      "type": "Condition",
+      "label": "Possible TMJ / myofascial pain",
+      "props": {}
+    },
+    {
+      "id": "cond.aphthous_ulcer",
+      "type": "Condition",
+      "label": "Possible aphthous ulcer",
+      "props": {}
+    },
+    {
+      "id": "sym.cold_sensitivity",
+      "type": "Symptom",
+      "label": "Sensitivity to cold",
+      "props": {}
+    },
+    {
+      "id": "sym.hot_sensitivity",
+      "type": "Symptom",
+      "label": "Sensitivity to hot",
+      "props": {}
+    },
+    {
+      "id": "sym.sweet_sensitivity",
+      "type": "Symptom",
+      "label": "Sensitivity to sweet",
+      "props": {}
+    },
+    {
+      "id": "sym.chewing_pain",
+      "type": "Symptom",
+      "label": "Pain on chewing / biting",
+      "props": {}
+    },
+    {
+      "id": "sym.spontaneous_pain",
+      "type": "Symptom",
+      "label": "Spontaneous or nocturnal pain",
+      "props": {}
+    },
+    {
+      "id": "sym.throbbing_pain",
+      "type": "Symptom",
+      "label": "Throbbing severe pain",
+      "props": {}
+    },
+    {
+      "id": "sym.swelling_face",
+      "type": "Symptom",
+      "label": "Facial or jaw swelling",
+      "props": {}
+    },
+    {
+      "id": "sym.swelling_gum",
+      "type": "Symptom",
+      "label": "Localized gum swelling",
+      "props": {}
+    },
+    {
+      "id": "sym.fever",
+      "type": "Symptom",
+      "label": "Fever",
+      "props": {}
+    },
+    {
+      "id": "sym.bleeding_gums",
+      "type": "Symptom",
+      "label": "Bleeding gums",
+      "props": {}
+    },
+    {
+      "id": "sym.bad_taste",
+      "type": "Symptom",
+      "label": "Bad taste or foul odor",
+      "props": {}
+    },
+    {
+      "id": "sym.dark_spot",
+      "type": "Symptom",
+      "label": "Visible dark spot on tooth",
+      "props": {}
+    },
+    {
+      "id": "sym.white_spot",
+      "type": "Symptom",
+      "label": "White spot on enamel",
+      "props": {}
+    },
+    {
+      "id": "sym.mobility",
+      "type": "Symptom",
+      "label": "Tooth mobility",
+      "props": {}
+    },
+    {
+      "id": "sym.trauma_history",
+      "type": "Symptom",
+      "label": "Recent trauma to tooth/face",
+      "props": {}
+    },
+    {
+      "id": "sym.difficulty_swallow",
+      "type": "Symptom",
+      "label": "Difficulty swallowing",
+      "props": {}
+    },
+    {
+      "id": "sym.difficulty_breathe",
+      "type": "Symptom",
+      "label": "Difficulty breathing",
+      "props": {}
+    },
+    {
+      "id": "sym.limited_opening",
+      "type": "Symptom",
+      "label": "Limited mouth opening (trismus)",
+      "props": {}
+    },
+    {
+      "id": "sym.wisdom_area_pain",
+      "type": "Symptom",
+      "label": "Pain around wisdom tooth area",
+      "props": {}
+    },
+    {
+      "id": "icdas.0",
+      "type": "Stage",
+      "label": "ICDAS 0: Sound surface",
+      "props": {
+        "code": 0
+      }
+    },
+    {
+      "id": "icdas.1",
+      "type": "Stage",
+      "label": "ICDAS 1: First visual change in enamel (after drying)",
+      "props": {
+        "code": 1
+      }
+    },
+    {
+      "id": "icdas.2",
+      "type": "Stage",
+      "label": "ICDAS 2: Distinct visual change in enamel (wet or dry)",
+      "props": {
+        "code": 2
+      }
+    },
+    {
+      "id": "icdas.3",
+      "type": "Stage",
+      "label": "ICDAS 3: Localized enamel breakdown, no visible dentin",
+      "props": {
+        "code": 3
+      }
+    },
+    {
+      "id": "icdas.4",
+      "type": "Stage",
+      "label": "ICDAS 4: Underlying dark shadow from dentin",
+      "props": {
+        "code": 4
+      }
+    },
+    {
+      "id": "icdas.5",
+      "type": "Stage",
+      "label": "ICDAS 5: Distinct cavity with visible dentin",
+      "props": {
+        "code": 5
+      }
+    },
+    {
+      "id": "icdas.6",
+      "type": "Stage",
+      "label": "ICDAS 6: Extensive distinct cavity with visible dentin",
+      "props": {
+        "code": 6
+      }
+    },
+    {
+      "id": "urgency.routine",
+      "type": "Urgency",
+      "label": "Routine dental visit",
+      "props": {
+        "code": "routine"
+      }
+    },
+    {
+      "id": "urgency.soon",
+      "type": "Urgency",
+      "label": "See dentist soon (days to 2 weeks)",
+      "props": {
+        "code": "soon"
+      }
+    },
+    {
+      "id": "urgency.urgent_24h",
+      "type": "Urgency",
+      "label": "Urgent — within 24 hours",
+      "props": {
+        "code": "urgent_24h"
+      }
+    },
+    {
+      "id": "urgency.emergency",
+      "type": "Urgency",
+      "label": "Emergency / same-day or ER",
+      "props": {
+        "code": "emergency"
+      }
+    },
+    {
+      "id": "act.routine_exam",
+      "type": "Action",
+      "label": "Book a routine dental examination within 1–2 weeks.",
+      "props": {}
+    },
+    {
+      "id": "act.soon_exam",
+      "type": "Action",
+      "label": "Book a dental visit within a few days; avoid very cold/sweet triggers.",
+      "props": {}
+    },
+    {
+      "id": "act.urgent_dentist",
+      "type": "Action",
+      "label": "Contact a dentist urgently within 24 hours for assessment.",
+      "props": {}
+    },
+    {
+      "id": "act.emergency",
+      "type": "Action",
+      "label": "Seek emergency dental or medical care immediately. If breathing/swallowing is impaired, go to ER.",
+      "props": {}
+    },
+    {
+      "id": "act.trauma_protocol",
+      "type": "Action",
+      "label": "Seek urgent dental care. If tooth avulsed, handle by crown, keep moist (milk/saline), do not scrub root.",
+      "props": {}
+    },
+    {
+      "id": "cond.calculus",
+      "type": "Condition",
+      "label": "Dental calculus / tartar buildup",
+      "props": {}
+    },
+    {
+      "id": "cond.tooth_discoloration",
+      "type": "Condition",
+      "label": "Tooth discoloration / staining",
+      "props": {}
+    },
+    {
+      "id": "cond.hypodontia",
+      "type": "Condition",
+      "label": "Hypodontia / missing teeth (developmental)",
+      "props": {}
+    },
+    {
+      "id": "cond.oral_ulcer",
+      "type": "Condition",
+      "label": "Oral ulcer (aphthous or traumatic)",
+      "props": {}
+    },
+    {
+      "id": "cond.oral_candidiasis",
+      "type": "Condition",
+      "label": "Possible oral candidiasis (thrush)",
+      "props": {}
+    },
+    {
+      "id": "cond.lichen_planus",
+      "type": "Condition",
+      "label": "Possible oral lichen planus",
+      "props": {}
+    },
+    {
+      "id": "cond.herpes_labialis",
+      "type": "Condition",
+      "label": "Possible herpes labialis / cold sore",
+      "props": {}
+    },
+    {
+      "id": "cond.dry_socket",
+      "type": "Condition",
+      "label": "Possible alveolar osteitis (dry socket)",
+      "props": {}
+    },
+    {
+      "id": "cond.post_extraction_pain",
+      "type": "Condition",
+      "label": "Post-extraction pain",
+      "props": {}
+    },
+    {
+      "id": "cond.failed_restoration",
+      "type": "Condition",
+      "label": "Possible failing filling or crown margin",
+      "props": {}
+    },
+    {
+      "id": "cond.attrition",
+      "type": "Condition",
+      "label": "Tooth attrition / wear",
+      "props": {}
+    },
+    {
+      "id": "cond.erosion",
+      "type": "Condition",
+      "label": "Dental erosion (acid wear)",
+      "props": {}
+    },
+    {
+      "id": "cond.bruxism",
+      "type": "Condition",
+      "label": "Possible bruxism / grinding-related symptoms",
+      "props": {}
+    },
+    {
+      "id": "cond.sinusitis_referred",
+      "type": "Condition",
+      "label": "Possible sinus-related referred tooth pain",
+      "props": {}
+    },
+    {
+      "id": "cond.impacted_tooth",
+      "type": "Condition",
+      "label": "Possible impacted tooth",
+      "props": {}
+    },
+    {
+      "id": "cond.periapical_lesion",
+      "type": "Condition",
+      "label": "Possible periapical lesion / chronic infection",
+      "props": {}
+    },
+    {
+      "id": "cond.fluorosis",
+      "type": "Condition",
+      "label": "Possible dental fluorosis",
+      "props": {}
+    },
+    {
+      "id": "cond.malocclusion_pain",
+      "type": "Condition",
+      "label": "Pain related to malocclusion / bite",
+      "props": {}
+    },
+    {
+      "id": "sym.burning_mouth",
+      "type": "Symptom",
+      "label": "Burning sensation in mouth",
+      "props": {}
+    },
+    {
+      "id": "sym.white_patches",
+      "type": "Symptom",
+      "label": "White patches on mucosa",
+      "props": {}
+    },
+    {
+      "id": "sym.red_patches",
+      "type": "Symptom",
+      "label": "Red patches on mucosa",
+      "props": {}
+    },
+    {
+      "id": "sym.dry_mouth",
+      "type": "Symptom",
+      "label": "Dry mouth (xerostomia)",
+      "props": {}
+    },
+    {
+      "id": "sym.post_op_pain",
+      "type": "Symptom",
+      "label": "Pain after recent extraction or surgery",
+      "props": {}
+    },
+    {
+      "id": "sym.food_impaction",
+      "type": "Symptom",
+      "label": "Food getting stuck in tooth",
+      "props": {}
+    },
+    {
+      "id": "sym.halitosis",
+      "type": "Symptom",
+      "label": "Bad breath",
+      "props": {}
+    },
+    {
+      "id": "sym.tooth_wear",
+      "type": "Symptom",
+      "label": "Visible tooth wear or flattening",
+      "props": {}
+    },
+    {
+      "id": "sym.morning_jaw_pain",
+      "type": "Symptom",
+      "label": "Jaw pain or stiffness in the morning",
+      "props": {}
+    },
+    {
+      "id": "sym.sinus_pressure",
+      "type": "Symptom",
+      "label": "Sinus pressure with upper tooth pain",
+      "props": {}
+    },
+    {
+      "id": "sym.ulcer_pain",
+      "type": "Symptom",
+      "label": "Painful mouth sore / ulcer",
+      "props": {}
+    },
+    {
+      "id": "sym.receding_gums",
+      "type": "Symptom",
+      "label": "Receding gums",
+      "props": {}
+    },
+    {
+      "id": "sym.plaque_visible",
+      "type": "Symptom",
+      "label": "Visible plaque or hard deposits",
+      "props": {}
+    },
+    {
+      "id": "sym.staining",
+      "type": "Symptom",
+      "label": "Brown/yellow/black staining on teeth",
+      "props": {}
+    },
+    {
+      "id": "sym.missing_tooth",
+      "type": "Symptom",
+      "label": "Missing tooth",
+      "props": {}
+    },
+    {
+      "id": "sym.loose_filling",
+      "type": "Symptom",
+      "label": "Loose or broken filling",
+      "props": {}
+    },
+    {
+      "id": "sym.sensitivity_air",
+      "type": "Symptom",
+      "label": "Sensitivity to air / breathing in cold air",
+      "props": {}
+    },
+    {
+      "id": "risk.high_sugar",
+      "type": "RiskFactor",
+      "label": "High sugar / frequent snacking diet",
+      "props": {}
+    },
+    {
+      "id": "risk.poor_hygiene",
+      "type": "RiskFactor",
+      "label": "Infrequent brushing or flossing",
+      "props": {}
+    },
+    {
+      "id": "risk.smoking",
+      "type": "RiskFactor",
+      "label": "Tobacco use",
+      "props": {}
+    },
+    {
+      "id": "risk.dry_mouth_meds",
+      "type": "RiskFactor",
+      "label": "Medications causing dry mouth",
+      "props": {}
+    },
+    {
+      "id": "risk.orthodontic",
+      "type": "RiskFactor",
+      "label": "Orthodontic appliances / aligners",
+      "props": {}
+    },
+    {
+      "id": "risk.pregnancy",
+      "type": "RiskFactor",
+      "label": "Pregnancy-related oral changes",
+      "props": {}
+    },
+    {
+      "id": "risk.diabetes",
+      "type": "RiskFactor",
+      "label": "Diabetes / systemic risk",
+      "props": {}
+    },
+    {
+      "id": "tx.fluoride",
+      "type": "Treatment",
+      "label": "Professional fluoride / remineralization discussion with dentist",
+      "props": {}
+    },
+    {
+      "id": "tx.restoration",
+      "type": "Treatment",
+      "label": "Likely need for dental restoration (filling)",
+      "props": {}
+    },
+    {
+      "id": "tx.root_canal_eval",
+      "type": "Treatment",
+      "label": "May need pulp evaluation / possible root canal — dentist only",
+      "props": {}
+    },
+    {
+      "id": "tx.extraction_eval",
+      "type": "Treatment",
+      "label": "May need extraction assessment — dentist only",
+      "props": {}
+    },
+    {
+      "id": "tx.scaling",
+      "type": "Treatment",
+      "label": "Professional cleaning / scaling assessment",
+      "props": {}
+    },
+    {
+      "id": "tx.perio_therapy",
+      "type": "Treatment",
+      "label": "Periodontal therapy assessment",
+      "props": {}
+    },
+    {
+      "id": "tx.soft_diet",
+      "type": "Treatment",
+      "label": "Soft diet and avoid chewing on affected side",
+      "props": {}
+    },
+    {
+      "id": "tx.salt_rinse",
+      "type": "Treatment",
+      "label": "Warm salt-water rinses (supportive, not curative)",
+      "props": {}
+    },
+    {
+      "id": "tx.otc_analgesic",
+      "type": "Treatment",
+      "label": "Discuss OTC pain relief with pharmacist/physician if appropriate",
+      "props": {}
+    },
+    {
+      "id": "anat.molar",
+      "type": "Anatomy",
+      "label": "Molar region",
+      "props": {}
+    },
+    {
+      "id": "anat.premolar",
+      "type": "Anatomy",
+      "label": "Premolar region",
+      "props": {}
+    },
+    {
+      "id": "anat.incisor",
+      "type": "Anatomy",
+      "label": "Incisor / front teeth",
+      "props": {}
+    },
+    {
+      "id": "anat.canine",
+      "type": "Anatomy",
+      "label": "Canine",
+      "props": {}
+    },
+    {
+      "id": "anat.gingiva",
+      "type": "Anatomy",
+      "label": "Gingiva / gums",
+      "props": {}
+    },
+    {
+      "id": "anat.tongue",
+      "type": "Anatomy",
+      "label": "Tongue",
+      "props": {}
+    },
+    {
+      "id": "anat.buccal",
+      "type": "Anatomy",
+      "label": "Buccal mucosa / cheek",
+      "props": {}
+    },
+    {
+      "id": "anat.tmj",
+      "type": "Anatomy",
+      "label": "TMJ / jaw joint",
+      "props": {}
+    },
+    {
+      "id": "anat.wisdom",
+      "type": "Anatomy",
+      "label": "Third molar / wisdom area",
+      "props": {}
+    },
+    {
+      "id": "pop.pediatric",
+      "type": "Population",
+      "label": "Pediatric patient context",
+      "props": {}
+    },
+    {
+      "id": "pop.adult",
+      "type": "Population",
+      "label": "Adult patient context",
+      "props": {}
+    },
+    {
+      "id": "pop.geriatric",
+      "type": "Population",
+      "label": "Geriatric patient context",
+      "props": {}
+    },
+    {
+      "id": "gl.icdas_core",
+      "type": "Guideline",
+      "label": "ICDAS visual caries detection is a standard research/clinical staging language (0–6).",
+      "props": {
+        "topic": "caries"
+      }
+    },
+    {
+      "id": "gl.iccms",
+      "type": "Guideline",
+      "label": "ICCMS links ICDAS staging to risk-based caries management pathways.",
+      "props": {
+        "topic": "caries"
+      }
+    },
+    {
+      "id": "gl.abscess_urgent",
+      "type": "Guideline",
+      "label": "Facial swelling, fever, or severe throbbing odontogenic pain warrants urgent in-person care; antibiotics alone are not definitive treatment for abscess.",
+      "props": {
+        "topic": "infection"
+      }
+    },
+    {
+      "id": "gl.trauma_avulsion",
+      "type": "Guideline",
+      "label": "Avulsed permanent tooth: handle by crown, keep moist (milk/saline/HBSS), seek immediate dental care; do not scrub the root.",
+      "props": {
+        "topic": "trauma"
+      }
+    },
+    {
+      "id": "gl.pregnancy_oral",
+      "type": "Guideline",
+      "label": "Pregnancy gingivitis is common; routine preventive dental care is generally appropriate with obstetric coordination when needed.",
+      "props": {
+        "topic": "special_pop"
+      }
+    },
+    {
+      "id": "gl.diabetes_perio",
+      "type": "Guideline",
+      "label": "Diabetes and periodontitis have a bidirectional association; glycemic control and periodontal care are linked in guidance literature.",
+      "props": {
+        "topic": "systemic"
+      }
+    },
+    {
+      "id": "gl.antibiotic_stewardship",
+      "type": "Guideline",
+      "label": "Antibiotics are not first-line for irreversible pulpitis without systemic signs; definitive dental treatment is primary.",
+      "props": {
+        "topic": "infection"
+      }
+    },
+    {
+      "id": "gl.fluoride_caries",
+      "type": "Guideline",
+      "label": "Topical fluoride is a cornerstone of non-operative caries management for early lesions in many guidelines.",
+      "props": {
+        "topic": "prevention"
+      }
+    },
+    {
+      "id": "gl.periodontal_bleeding",
+      "type": "Guideline",
+      "label": "Bleeding on brushing/flossing is a common sign of gingival inflammation; professional assessment differentiates gingivitis from periodontitis.",
+      "props": {
+        "topic": "perio"
+      }
+    },
+    {
+      "id": "gl.dry_socket_timing",
+      "type": "Guideline",
+      "label": "Alveolar osteitis (dry socket) typically presents 2–4 days after extraction with increasing pain; needs clinical confirmation.",
+      "props": {
+        "topic": "postop"
+      }
+    },
+    {
+      "id": "gl.red_flags_airway",
+      "type": "Guideline",
+      "label": "Dyspnea, dysphagia, trismus with spreading infection, or floor-of-mouth swelling are emergency red flags.",
+      "props": {
+        "topic": "emergency"
+      }
+    },
+    {
+      "id": "gl.child_caries",
+      "type": "Guideline",
+      "label": "Early childhood caries prevention emphasizes diet, fluoride, and early dental home; avoid delaying first visit.",
+      "props": {
+        "topic": "pediatric"
+      }
+    },
+    {
+      "id": "gl.xray_not_phone",
+      "type": "Guideline",
+      "label": "Phone photos assist triage only; radiographs and clinical exam remain gold standard for definitive diagnosis.",
+      "props": {
+        "topic": "imaging"
+      }
+    },
+    {
+      "id": "gl.cds_limits",
+      "type": "Guideline",
+      "label": "AI/clinical decision support must not replace licensed examination; low confidence → recommend in-person care.",
+      "props": {
+        "topic": "ethics"
+      }
+    },
+    {
+      "id": "cond.anaphylaxis_dental",
+      "type": "Condition",
+      "label": "Possible severe allergic reaction related to dental materials/meds — emergency",
+      "props": {}
+    },
+    {
+      "id": "cond.medication_related_osteonecrosis",
+      "type": "Condition",
+      "label": "Possible medication-related jaw concern (needs specialist history)",
+      "props": {}
+    },
+    {
+      "id": "cond.oral_cancer_suspect",
+      "type": "Condition",
+      "label": "Suspicious persistent oral lesion — urgent specialist evaluation",
+      "props": {}
+    },
+    {
+      "id": "cond.geographic_tongue",
+      "type": "Condition",
+      "label": "Possible geographic tongue (benign migratory glossitis)",
+      "props": {}
+    },
+    {
+      "id": "cond.angular_cheilitis",
+      "type": "Condition",
+      "label": "Possible angular cheilitis",
+      "props": {}
+    },
+    {
+      "id": "cond.halitosis_primary",
+      "type": "Condition",
+      "label": "Halitosis — possible oral source",
+      "props": {}
+    },
+    {
+      "id": "cond.sensitive_after_whitening",
+      "type": "Condition",
+      "label": "Post-whitening sensitivity",
+      "props": {}
+    },
+    {
+      "id": "cond.orthodontic_ulcer",
+      "type": "Condition",
+      "label": "Appliance-related traumatic ulcer",
+      "props": {}
+    },
+    {
+      "id": "cond.erupting_tooth_pain",
+      "type": "Condition",
+      "label": "Eruption-related discomfort",
+      "props": {}
+    },
+    {
+      "id": "cond.food_impaction_pain",
+      "type": "Condition",
+      "label": "Pain from food impaction between teeth",
+      "props": {}
+    },
+    {
+      "id": "cond.primary_herpetic",
+      "type": "Condition",
+      "label": "Possible primary herpetic gingivostomatitis",
+      "props": {}
+    },
+    {
+      "id": "cond.recurrent_herpes",
+      "type": "Condition",
+      "label": "Possible recurrent intraoral/labial herpes",
+      "props": {}
+    },
+    {
+      "id": "cond.necrotizing_ulcerative",
+      "type": "Condition",
+      "label": "Possible acute necrotizing ulcerative gingival disease — urgent",
+      "props": {}
+    },
+    {
+      "id": "cond.sialadenitis",
+      "type": "Condition",
+      "label": "Possible salivary gland inflammation",
+      "props": {}
+    },
+    {
+      "id": "cond.burning_mouth_syndrome",
+      "type": "Condition",
+      "label": "Possible burning mouth syndrome (diagnosis of exclusion)",
+      "props": {}
+    },
+    {
+      "id": "sym.persistent_ulcer_2w",
+      "type": "Symptom",
+      "label": "Oral ulcer lasting more than 2 weeks",
+      "props": {}
+    },
+    {
+      "id": "sym.numbness_lip",
+      "type": "Symptom",
+      "label": "Lip or chin numbness",
+      "props": {}
+    },
+    {
+      "id": "sym.neck_swelling",
+      "type": "Symptom",
+      "label": "Neck swelling",
+      "props": {}
+    },
+    {
+      "id": "sym.weight_loss",
+      "type": "Symptom",
+      "label": "Unexplained weight loss with oral lesion",
+      "props": {}
+    },
+    {
+      "id": "sym.metallic_taste",
+      "type": "Symptom",
+      "label": "Metallic taste",
+      "props": {}
+    },
+    {
+      "id": "sym.tooth_eruption",
+      "type": "Symptom",
+      "label": "Sensation of erupting tooth",
+      "props": {}
+    },
+    {
+      "id": "sym.appliance_rub",
+      "type": "Symptom",
+      "label": "Orthodontic wire/appliance rubbing",
+      "props": {}
+    },
+    {
+      "id": "sym.corner_mouth_crack",
+      "type": "Symptom",
+      "label": "Cracks at corners of mouth",
+      "props": {}
+    },
+    {
+      "id": "sym.tongue_map",
+      "type": "Symptom",
+      "label": "Map-like patches on tongue",
+      "props": {}
+    },
+    {
+      "id": "sym.post_whitening_zing",
+      "type": "Symptom",
+      "label": "Zinging sensitivity after whitening",
+      "props": {}
+    },
+    {
+      "id": "fact.heat_dehydration",
+      "type": "ContextFact",
+      "label": "Hot climate and reduced water intake may worsen dry mouth and caries risk; hydration counseling is relevant in Gulf settings.",
+      "props": {
+        "region": "gulf"
+      }
+    },
+    {
+      "id": "fact.dates_sugar",
+      "type": "ContextFact",
+      "label": "Frequent sticky sweets (e.g., dates, desserts) between meals increase caries risk if oral hygiene is delayed.",
+      "props": {
+        "region": "gulf"
+      }
+    },
+    {
+      "id": "fact.shisha",
+      "type": "ContextFact",
+      "label": "Tobacco including shisha/hookah is associated with periodontal disease risk and delayed healing.",
+      "props": {
+        "region": "gulf"
+      }
+    },
+    {
+      "id": "fact.ramadan",
+      "type": "ContextFact",
+      "label": "Fasting patterns may change oral hygiene timing and medication schedules; plan dental care accordingly.",
+      "props": {
+        "region": "gulf"
+      }
+    },
+    {
+      "id": "fact.language_triage",
+      "type": "ContextFact",
+      "label": "Triage content should be available in Arabic, English, and Persian for expatriate-heavy Gulf populations.",
+      "props": {
+        "region": "gulf"
+      }
+    },
+    {
+      "id": "paper.icdas_methods",
+      "type": "LiteratureAnchor",
+      "label": "ICDAS methodology papers establish visual criteria for caries severity staging used in research and education.",
+      "props": {
+        "topic": "caries"
+      }
+    },
+    {
+      "id": "paper.perio_diabetes",
+      "type": "LiteratureAnchor",
+      "label": "Peer-reviewed literature supports association between periodontitis and diabetes control outcomes.",
+      "props": {
+        "topic": "perio"
+      }
+    },
+    {
+      "id": "paper.ai_caries_imaging",
+      "type": "LiteratureAnchor",
+      "label": "Multiple deep-learning studies report promising caries detection from intraoral/radiograph images; clinical validation and workflow integration remain essential.",
+      "props": {
+        "topic": "ai"
+      }
+    },
+    {
+      "id": "paper.antibiotic_guidelines",
+      "type": "LiteratureAnchor",
+      "label": "Dental antibiotic stewardship literature discourages routine antibiotics for pulpitis without systemic involvement.",
+      "props": {
+        "topic": "infection"
+      }
+    },
+    {
+      "id": "act.fluoride_toothpaste",
+      "type": "Action",
+      "label": "Use fluoride toothpaste twice daily; spit, avoid rinsing heavily after brushing when advised by dentist.",
+      "props": {}
+    },
+    {
+      "id": "act.reduce_sugar_freq",
+      "type": "Action",
+      "label": "Reduce frequency of sugary snacks/drinks between meals.",
+      "props": {}
+    },
+    {
+      "id": "act.interdental",
+      "type": "Action",
+      "label": "Clean between teeth daily (floss or interdental brushes as appropriate).",
+      "props": {}
+    }
+  ],
+  "edges": [
+    {
+      "source": "cond.caries_early",
+      "relation": "presents_with",
+      "target": "sym.cold_sensitivity",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_early",
+      "relation": "presents_with",
+      "target": "sym.sweet_sensitivity",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_early",
+      "relation": "presents_with",
+      "target": "sym.white_spot",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_early",
+      "relation": "presents_with",
+      "target": "sym.dark_spot",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_moderate",
+      "relation": "presents_with",
+      "target": "sym.cold_sensitivity",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_moderate",
+      "relation": "presents_with",
+      "target": "sym.chewing_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_moderate",
+      "relation": "presents_with",
+      "target": "sym.dark_spot",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_advanced",
+      "relation": "presents_with",
+      "target": "sym.chewing_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_advanced",
+      "relation": "presents_with",
+      "target": "sym.spontaneous_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_advanced",
+      "relation": "presents_with",
+      "target": "sym.dark_spot",
+      "props": {}
+    },
+    {
+      "source": "cond.dentin_hypersensitivity",
+      "relation": "presents_with",
+      "target": "sym.cold_sensitivity",
+      "props": {}
+    },
+    {
+      "source": "cond.dentin_hypersensitivity",
+      "relation": "presents_with",
+      "target": "sym.hot_sensitivity",
+      "props": {}
+    },
+    {
+      "source": "cond.pulpitis_reversible",
+      "relation": "presents_with",
+      "target": "sym.cold_sensitivity",
+      "props": {}
+    },
+    {
+      "source": "cond.pulpitis_reversible",
+      "relation": "presents_with",
+      "target": "sym.sweet_sensitivity",
+      "props": {}
+    },
+    {
+      "source": "cond.pulpitis_irreversible",
+      "relation": "presents_with",
+      "target": "sym.spontaneous_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.pulpitis_irreversible",
+      "relation": "presents_with",
+      "target": "sym.throbbing_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.pulpitis_irreversible",
+      "relation": "presents_with",
+      "target": "sym.hot_sensitivity",
+      "props": {}
+    },
+    {
+      "source": "cond.dental_abscess",
+      "relation": "presents_with",
+      "target": "sym.throbbing_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.dental_abscess",
+      "relation": "presents_with",
+      "target": "sym.swelling_face",
+      "props": {}
+    },
+    {
+      "source": "cond.dental_abscess",
+      "relation": "presents_with",
+      "target": "sym.swelling_gum",
+      "props": {}
+    },
+    {
+      "source": "cond.dental_abscess",
+      "relation": "presents_with",
+      "target": "sym.fever",
+      "props": {}
+    },
+    {
+      "source": "cond.dental_abscess",
+      "relation": "presents_with",
+      "target": "sym.bad_taste",
+      "props": {}
+    },
+    {
+      "source": "cond.periodontal_abscess",
+      "relation": "presents_with",
+      "target": "sym.swelling_gum",
+      "props": {}
+    },
+    {
+      "source": "cond.periodontal_abscess",
+      "relation": "presents_with",
+      "target": "sym.bleeding_gums",
+      "props": {}
+    },
+    {
+      "source": "cond.gingivitis",
+      "relation": "presents_with",
+      "target": "sym.bleeding_gums",
+      "props": {}
+    },
+    {
+      "source": "cond.periodontitis_suspect",
+      "relation": "presents_with",
+      "target": "sym.bleeding_gums",
+      "props": {}
+    },
+    {
+      "source": "cond.periodontitis_suspect",
+      "relation": "presents_with",
+      "target": "sym.mobility",
+      "props": {}
+    },
+    {
+      "source": "cond.pericoronitis",
+      "relation": "presents_with",
+      "target": "sym.wisdom_area_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.pericoronitis",
+      "relation": "presents_with",
+      "target": "sym.swelling_gum",
+      "props": {}
+    },
+    {
+      "source": "cond.cracked_tooth",
+      "relation": "presents_with",
+      "target": "sym.chewing_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.cracked_tooth",
+      "relation": "presents_with",
+      "target": "sym.cold_sensitivity",
+      "props": {}
+    },
+    {
+      "source": "cond.trauma",
+      "relation": "presents_with",
+      "target": "sym.trauma_history",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_early",
+      "relation": "default_urgency",
+      "target": "urgency.routine",
+      "props": {}
+    },
+    {
+      "source": "cond.dentin_hypersensitivity",
+      "relation": "default_urgency",
+      "target": "urgency.routine",
+      "props": {}
+    },
+    {
+      "source": "cond.gingivitis",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_moderate",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.cracked_tooth",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.pulpitis_reversible",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_advanced",
+      "relation": "default_urgency",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "cond.pulpitis_irreversible",
+      "relation": "default_urgency",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "cond.periodontal_abscess",
+      "relation": "default_urgency",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "cond.pericoronitis",
+      "relation": "default_urgency",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "cond.dental_abscess",
+      "relation": "default_urgency",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "cond.trauma",
+      "relation": "default_urgency",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "sym.difficulty_breathe",
+      "relation": "escalates_to",
+      "target": "urgency.emergency",
+      "props": {}
+    },
+    {
+      "source": "sym.difficulty_swallow",
+      "relation": "escalates_to",
+      "target": "urgency.emergency",
+      "props": {}
+    },
+    {
+      "source": "sym.fever",
+      "relation": "escalates_to",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "sym.swelling_face",
+      "relation": "escalates_to",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "sym.throbbing_pain",
+      "relation": "escalates_to",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_early",
+      "relation": "recommends",
+      "target": "act.routine_exam",
+      "props": {}
+    },
+    {
+      "source": "cond.dentin_hypersensitivity",
+      "relation": "recommends",
+      "target": "act.routine_exam",
+      "props": {}
+    },
+    {
+      "source": "cond.gingivitis",
+      "relation": "recommends",
+      "target": "act.soon_exam",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_moderate",
+      "relation": "recommends",
+      "target": "act.soon_exam",
+      "props": {}
+    },
+    {
+      "source": "cond.pulpitis_reversible",
+      "relation": "recommends",
+      "target": "act.soon_exam",
+      "props": {}
+    },
+    {
+      "source": "cond.cracked_tooth",
+      "relation": "recommends",
+      "target": "act.soon_exam",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_advanced",
+      "relation": "recommends",
+      "target": "act.urgent_dentist",
+      "props": {}
+    },
+    {
+      "source": "cond.pulpitis_irreversible",
+      "relation": "recommends",
+      "target": "act.urgent_dentist",
+      "props": {}
+    },
+    {
+      "source": "cond.dental_abscess",
+      "relation": "recommends",
+      "target": "act.urgent_dentist",
+      "props": {}
+    },
+    {
+      "source": "cond.periodontal_abscess",
+      "relation": "recommends",
+      "target": "act.urgent_dentist",
+      "props": {}
+    },
+    {
+      "source": "cond.pericoronitis",
+      "relation": "recommends",
+      "target": "act.urgent_dentist",
+      "props": {}
+    },
+    {
+      "source": "cond.trauma",
+      "relation": "recommends",
+      "target": "act.trauma_protocol",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_early",
+      "relation": "differential_of",
+      "target": "cond.dentin_hypersensitivity",
+      "props": {}
+    },
+    {
+      "source": "cond.dentin_hypersensitivity",
+      "relation": "differential_of",
+      "target": "cond.caries_early",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_early",
+      "relation": "differential_of",
+      "target": "cond.cracked_tooth",
+      "props": {}
+    },
+    {
+      "source": "cond.cracked_tooth",
+      "relation": "differential_of",
+      "target": "cond.caries_early",
+      "props": {}
+    },
+    {
+      "source": "cond.pulpitis_irreversible",
+      "relation": "differential_of",
+      "target": "cond.dental_abscess",
+      "props": {}
+    },
+    {
+      "source": "cond.dental_abscess",
+      "relation": "differential_of",
+      "target": "cond.pulpitis_irreversible",
+      "props": {}
+    },
+    {
+      "source": "cond.dental_abscess",
+      "relation": "differential_of",
+      "target": "cond.periodontal_abscess",
+      "props": {}
+    },
+    {
+      "source": "cond.periodontal_abscess",
+      "relation": "differential_of",
+      "target": "cond.dental_abscess",
+      "props": {}
+    },
+    {
+      "source": "cond.dental_abscess",
+      "relation": "differential_of",
+      "target": "cond.pericoronitis",
+      "props": {}
+    },
+    {
+      "source": "cond.pericoronitis",
+      "relation": "differential_of",
+      "target": "cond.dental_abscess",
+      "props": {}
+    },
+    {
+      "source": "cond.gingivitis",
+      "relation": "differential_of",
+      "target": "cond.periodontitis_suspect",
+      "props": {}
+    },
+    {
+      "source": "cond.periodontitis_suspect",
+      "relation": "differential_of",
+      "target": "cond.gingivitis",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_early",
+      "relation": "staged_as",
+      "target": "icdas.1",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_early",
+      "relation": "staged_as",
+      "target": "icdas.2",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_moderate",
+      "relation": "staged_as",
+      "target": "icdas.3",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_moderate",
+      "relation": "staged_as",
+      "target": "icdas.4",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_advanced",
+      "relation": "staged_as",
+      "target": "icdas.5",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_advanced",
+      "relation": "staged_as",
+      "target": "icdas.6",
+      "props": {}
+    },
+    {
+      "source": "cond.calculus",
+      "relation": "presents_with",
+      "target": "sym.plaque_visible",
+      "props": {}
+    },
+    {
+      "source": "cond.calculus",
+      "relation": "presents_with",
+      "target": "sym.halitosis",
+      "props": {}
+    },
+    {
+      "source": "cond.calculus",
+      "relation": "presents_with",
+      "target": "sym.bleeding_gums",
+      "props": {}
+    },
+    {
+      "source": "cond.calculus",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.calculus",
+      "relation": "recommends",
+      "target": "act.soon_exam",
+      "props": {}
+    },
+    {
+      "source": "cond.calculus",
+      "relation": "recommends_tx",
+      "target": "tx.scaling",
+      "props": {}
+    },
+    {
+      "source": "cond.tooth_discoloration",
+      "relation": "presents_with",
+      "target": "sym.staining",
+      "props": {}
+    },
+    {
+      "source": "cond.tooth_discoloration",
+      "relation": "default_urgency",
+      "target": "urgency.routine",
+      "props": {}
+    },
+    {
+      "source": "cond.tooth_discoloration",
+      "relation": "recommends",
+      "target": "act.routine_exam",
+      "props": {}
+    },
+    {
+      "source": "cond.hypodontia",
+      "relation": "presents_with",
+      "target": "sym.missing_tooth",
+      "props": {}
+    },
+    {
+      "source": "cond.hypodontia",
+      "relation": "default_urgency",
+      "target": "urgency.routine",
+      "props": {}
+    },
+    {
+      "source": "cond.hypodontia",
+      "relation": "recommends",
+      "target": "act.routine_exam",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_ulcer",
+      "relation": "presents_with",
+      "target": "sym.ulcer_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_ulcer",
+      "relation": "presents_with",
+      "target": "sym.red_patches",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_ulcer",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_ulcer",
+      "relation": "recommends",
+      "target": "act.soon_exam",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_candidiasis",
+      "relation": "presents_with",
+      "target": "sym.white_patches",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_candidiasis",
+      "relation": "presents_with",
+      "target": "sym.burning_mouth",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_candidiasis",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_candidiasis",
+      "relation": "recommends",
+      "target": "act.soon_exam",
+      "props": {}
+    },
+    {
+      "source": "cond.lichen_planus",
+      "relation": "presents_with",
+      "target": "sym.white_patches",
+      "props": {}
+    },
+    {
+      "source": "cond.lichen_planus",
+      "relation": "presents_with",
+      "target": "sym.burning_mouth",
+      "props": {}
+    },
+    {
+      "source": "cond.lichen_planus",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.herpes_labialis",
+      "relation": "presents_with",
+      "target": "sym.ulcer_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.herpes_labialis",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.dry_socket",
+      "relation": "presents_with",
+      "target": "sym.post_op_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.dry_socket",
+      "relation": "presents_with",
+      "target": "sym.bad_taste",
+      "props": {}
+    },
+    {
+      "source": "cond.dry_socket",
+      "relation": "default_urgency",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "cond.dry_socket",
+      "relation": "recommends",
+      "target": "act.urgent_dentist",
+      "props": {}
+    },
+    {
+      "source": "cond.post_extraction_pain",
+      "relation": "presents_with",
+      "target": "sym.post_op_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.post_extraction_pain",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.failed_restoration",
+      "relation": "presents_with",
+      "target": "sym.loose_filling",
+      "props": {}
+    },
+    {
+      "source": "cond.failed_restoration",
+      "relation": "presents_with",
+      "target": "sym.food_impaction",
+      "props": {}
+    },
+    {
+      "source": "cond.failed_restoration",
+      "relation": "presents_with",
+      "target": "sym.cold_sensitivity",
+      "props": {}
+    },
+    {
+      "source": "cond.failed_restoration",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.failed_restoration",
+      "relation": "recommends",
+      "target": "act.soon_exam",
+      "props": {}
+    },
+    {
+      "source": "cond.attrition",
+      "relation": "presents_with",
+      "target": "sym.tooth_wear",
+      "props": {}
+    },
+    {
+      "source": "cond.attrition",
+      "relation": "presents_with",
+      "target": "sym.sensitivity_air",
+      "props": {}
+    },
+    {
+      "source": "cond.attrition",
+      "relation": "default_urgency",
+      "target": "urgency.routine",
+      "props": {}
+    },
+    {
+      "source": "cond.erosion",
+      "relation": "presents_with",
+      "target": "sym.tooth_wear",
+      "props": {}
+    },
+    {
+      "source": "cond.erosion",
+      "relation": "presents_with",
+      "target": "sym.cold_sensitivity",
+      "props": {}
+    },
+    {
+      "source": "cond.erosion",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.bruxism",
+      "relation": "presents_with",
+      "target": "sym.morning_jaw_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.bruxism",
+      "relation": "presents_with",
+      "target": "sym.tooth_wear",
+      "props": {}
+    },
+    {
+      "source": "cond.bruxism",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.sinusitis_referred",
+      "relation": "presents_with",
+      "target": "sym.sinus_pressure",
+      "props": {}
+    },
+    {
+      "source": "cond.sinusitis_referred",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.impacted_tooth",
+      "relation": "presents_with",
+      "target": "sym.wisdom_area_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.impacted_tooth",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.periapical_lesion",
+      "relation": "presents_with",
+      "target": "sym.spontaneous_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.periapical_lesion",
+      "relation": "presents_with",
+      "target": "sym.chewing_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.periapical_lesion",
+      "relation": "default_urgency",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "cond.fluorosis",
+      "relation": "presents_with",
+      "target": "sym.staining",
+      "props": {}
+    },
+    {
+      "source": "cond.fluorosis",
+      "relation": "default_urgency",
+      "target": "urgency.routine",
+      "props": {}
+    },
+    {
+      "source": "cond.malocclusion_pain",
+      "relation": "presents_with",
+      "target": "sym.chewing_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.malocclusion_pain",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "risk.high_sugar",
+      "relation": "increases_risk_of",
+      "target": "cond.caries_early",
+      "props": {}
+    },
+    {
+      "source": "risk.high_sugar",
+      "relation": "increases_risk_of",
+      "target": "cond.caries_advanced",
+      "props": {}
+    },
+    {
+      "source": "risk.poor_hygiene",
+      "relation": "increases_risk_of",
+      "target": "cond.gingivitis",
+      "props": {}
+    },
+    {
+      "source": "risk.poor_hygiene",
+      "relation": "increases_risk_of",
+      "target": "cond.calculus",
+      "props": {}
+    },
+    {
+      "source": "risk.smoking",
+      "relation": "increases_risk_of",
+      "target": "cond.periodontitis_suspect",
+      "props": {}
+    },
+    {
+      "source": "risk.dry_mouth_meds",
+      "relation": "increases_risk_of",
+      "target": "cond.caries_early",
+      "props": {}
+    },
+    {
+      "source": "risk.diabetes",
+      "relation": "increases_risk_of",
+      "target": "cond.periodontitis_suspect",
+      "props": {}
+    },
+    {
+      "source": "risk.orthodontic",
+      "relation": "increases_risk_of",
+      "target": "cond.gingivitis",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_early",
+      "relation": "recommends_tx",
+      "target": "tx.fluoride",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_moderate",
+      "relation": "recommends_tx",
+      "target": "tx.restoration",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_advanced",
+      "relation": "recommends_tx",
+      "target": "tx.restoration",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_advanced",
+      "relation": "recommends_tx",
+      "target": "tx.root_canal_eval",
+      "props": {}
+    },
+    {
+      "source": "cond.dental_abscess",
+      "relation": "recommends_tx",
+      "target": "tx.root_canal_eval",
+      "props": {}
+    },
+    {
+      "source": "cond.dental_abscess",
+      "relation": "recommends_tx",
+      "target": "tx.extraction_eval",
+      "props": {}
+    },
+    {
+      "source": "cond.gingivitis",
+      "relation": "recommends_tx",
+      "target": "tx.scaling",
+      "props": {}
+    },
+    {
+      "source": "cond.periodontitis_suspect",
+      "relation": "recommends_tx",
+      "target": "tx.perio_therapy",
+      "props": {}
+    },
+    {
+      "source": "cond.dental_abscess",
+      "relation": "recommends_tx",
+      "target": "tx.salt_rinse",
+      "props": {}
+    },
+    {
+      "source": "cond.pericoronitis",
+      "relation": "recommends_tx",
+      "target": "tx.salt_rinse",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_ulcer",
+      "relation": "differential_of",
+      "target": "cond.herpes_labialis",
+      "props": {}
+    },
+    {
+      "source": "cond.herpes_labialis",
+      "relation": "differential_of",
+      "target": "cond.oral_ulcer",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_ulcer",
+      "relation": "differential_of",
+      "target": "cond.oral_candidiasis",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_candidiasis",
+      "relation": "differential_of",
+      "target": "cond.oral_ulcer",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_candidiasis",
+      "relation": "differential_of",
+      "target": "cond.lichen_planus",
+      "props": {}
+    },
+    {
+      "source": "cond.lichen_planus",
+      "relation": "differential_of",
+      "target": "cond.oral_candidiasis",
+      "props": {}
+    },
+    {
+      "source": "cond.attrition",
+      "relation": "differential_of",
+      "target": "cond.erosion",
+      "props": {}
+    },
+    {
+      "source": "cond.erosion",
+      "relation": "differential_of",
+      "target": "cond.attrition",
+      "props": {}
+    },
+    {
+      "source": "cond.attrition",
+      "relation": "differential_of",
+      "target": "cond.bruxism",
+      "props": {}
+    },
+    {
+      "source": "cond.bruxism",
+      "relation": "differential_of",
+      "target": "cond.attrition",
+      "props": {}
+    },
+    {
+      "source": "cond.sinusitis_referred",
+      "relation": "differential_of",
+      "target": "cond.pulpitis_irreversible",
+      "props": {}
+    },
+    {
+      "source": "cond.pulpitis_irreversible",
+      "relation": "differential_of",
+      "target": "cond.sinusitis_referred",
+      "props": {}
+    },
+    {
+      "source": "cond.failed_restoration",
+      "relation": "differential_of",
+      "target": "cond.caries_moderate",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_moderate",
+      "relation": "differential_of",
+      "target": "cond.failed_restoration",
+      "props": {}
+    },
+    {
+      "source": "cond.dry_socket",
+      "relation": "differential_of",
+      "target": "cond.post_extraction_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.post_extraction_pain",
+      "relation": "differential_of",
+      "target": "cond.dry_socket",
+      "props": {}
+    },
+    {
+      "source": "cond.calculus",
+      "relation": "differential_of",
+      "target": "cond.gingivitis",
+      "props": {}
+    },
+    {
+      "source": "cond.gingivitis",
+      "relation": "differential_of",
+      "target": "cond.calculus",
+      "props": {}
+    },
+    {
+      "source": "cond.tooth_discoloration",
+      "relation": "differential_of",
+      "target": "cond.fluorosis",
+      "props": {}
+    },
+    {
+      "source": "cond.fluorosis",
+      "relation": "differential_of",
+      "target": "cond.tooth_discoloration",
+      "props": {}
+    },
+    {
+      "source": "cond.pericoronitis",
+      "relation": "affects",
+      "target": "anat.wisdom",
+      "props": {}
+    },
+    {
+      "source": "cond.tmj_myofascial",
+      "relation": "affects",
+      "target": "anat.tmj",
+      "props": {}
+    },
+    {
+      "source": "cond.gingivitis",
+      "relation": "affects",
+      "target": "anat.gingiva",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_early",
+      "relation": "affects",
+      "target": "anat.molar",
+      "props": {}
+    },
+    {
+      "source": "cond.aphthous_ulcer",
+      "relation": "affects",
+      "target": "anat.buccal",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_ulcer",
+      "relation": "affects",
+      "target": "anat.buccal",
+      "props": {}
+    },
+    {
+      "source": "gl.icdas_core",
+      "relation": "supports",
+      "target": "cond.caries_early",
+      "props": {}
+    },
+    {
+      "source": "gl.icdas_core",
+      "relation": "supports",
+      "target": "cond.caries_moderate",
+      "props": {}
+    },
+    {
+      "source": "gl.icdas_core",
+      "relation": "supports",
+      "target": "cond.caries_advanced",
+      "props": {}
+    },
+    {
+      "source": "gl.iccms",
+      "relation": "supports",
+      "target": "cond.caries_early",
+      "props": {}
+    },
+    {
+      "source": "gl.abscess_urgent",
+      "relation": "supports",
+      "target": "cond.dental_abscess",
+      "props": {}
+    },
+    {
+      "source": "gl.trauma_avulsion",
+      "relation": "supports",
+      "target": "cond.trauma",
+      "props": {}
+    },
+    {
+      "source": "gl.diabetes_perio",
+      "relation": "supports",
+      "target": "cond.periodontitis_suspect",
+      "props": {}
+    },
+    {
+      "source": "gl.fluoride_caries",
+      "relation": "supports",
+      "target": "cond.caries_early",
+      "props": {}
+    },
+    {
+      "source": "gl.periodontal_bleeding",
+      "relation": "supports",
+      "target": "cond.gingivitis",
+      "props": {}
+    },
+    {
+      "source": "gl.dry_socket_timing",
+      "relation": "supports",
+      "target": "cond.dry_socket",
+      "props": {}
+    },
+    {
+      "source": "gl.red_flags_airway",
+      "relation": "supports",
+      "target": "cond.dental_abscess",
+      "props": {}
+    },
+    {
+      "source": "gl.antibiotic_stewardship",
+      "relation": "supports",
+      "target": "cond.pulpitis_irreversible",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_cancer_suspect",
+      "relation": "presents_with",
+      "target": "sym.persistent_ulcer_2w",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_cancer_suspect",
+      "relation": "presents_with",
+      "target": "sym.numbness_lip",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_cancer_suspect",
+      "relation": "presents_with",
+      "target": "sym.weight_loss",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_cancer_suspect",
+      "relation": "default_urgency",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "cond.oral_cancer_suspect",
+      "relation": "recommends",
+      "target": "act.urgent_dentist",
+      "props": {}
+    },
+    {
+      "source": "cond.necrotizing_ulcerative",
+      "relation": "presents_with",
+      "target": "sym.bleeding_gums",
+      "props": {}
+    },
+    {
+      "source": "cond.necrotizing_ulcerative",
+      "relation": "presents_with",
+      "target": "sym.fever",
+      "props": {}
+    },
+    {
+      "source": "cond.necrotizing_ulcerative",
+      "relation": "default_urgency",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "cond.geographic_tongue",
+      "relation": "presents_with",
+      "target": "sym.tongue_map",
+      "props": {}
+    },
+    {
+      "source": "cond.geographic_tongue",
+      "relation": "default_urgency",
+      "target": "urgency.routine",
+      "props": {}
+    },
+    {
+      "source": "cond.angular_cheilitis",
+      "relation": "presents_with",
+      "target": "sym.corner_mouth_crack",
+      "props": {}
+    },
+    {
+      "source": "cond.angular_cheilitis",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.orthodontic_ulcer",
+      "relation": "presents_with",
+      "target": "sym.appliance_rub",
+      "props": {}
+    },
+    {
+      "source": "cond.orthodontic_ulcer",
+      "relation": "presents_with",
+      "target": "sym.ulcer_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.orthodontic_ulcer",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.food_impaction_pain",
+      "relation": "presents_with",
+      "target": "sym.food_impaction",
+      "props": {}
+    },
+    {
+      "source": "cond.food_impaction_pain",
+      "relation": "presents_with",
+      "target": "sym.chewing_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.food_impaction_pain",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.sensitive_after_whitening",
+      "relation": "presents_with",
+      "target": "sym.post_whitening_zing",
+      "props": {}
+    },
+    {
+      "source": "cond.sensitive_after_whitening",
+      "relation": "default_urgency",
+      "target": "urgency.routine",
+      "props": {}
+    },
+    {
+      "source": "cond.erupting_tooth_pain",
+      "relation": "presents_with",
+      "target": "sym.tooth_eruption",
+      "props": {}
+    },
+    {
+      "source": "cond.erupting_tooth_pain",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.primary_herpetic",
+      "relation": "presents_with",
+      "target": "sym.fever",
+      "props": {}
+    },
+    {
+      "source": "cond.primary_herpetic",
+      "relation": "presents_with",
+      "target": "sym.ulcer_pain",
+      "props": {}
+    },
+    {
+      "source": "cond.primary_herpetic",
+      "relation": "default_urgency",
+      "target": "urgency.urgent_24h",
+      "props": {}
+    },
+    {
+      "source": "cond.halitosis_primary",
+      "relation": "presents_with",
+      "target": "sym.halitosis",
+      "props": {}
+    },
+    {
+      "source": "cond.halitosis_primary",
+      "relation": "default_urgency",
+      "target": "urgency.soon",
+      "props": {}
+    },
+    {
+      "source": "cond.anaphylaxis_dental",
+      "relation": "default_urgency",
+      "target": "urgency.emergency",
+      "props": {}
+    },
+    {
+      "source": "cond.anaphylaxis_dental",
+      "relation": "recommends",
+      "target": "act.emergency",
+      "props": {}
+    },
+    {
+      "source": "fact.heat_dehydration",
+      "relation": "increases_risk_of",
+      "target": "cond.caries_early",
+      "props": {}
+    },
+    {
+      "source": "fact.dates_sugar",
+      "relation": "increases_risk_of",
+      "target": "cond.caries_early",
+      "props": {}
+    },
+    {
+      "source": "fact.shisha",
+      "relation": "increases_risk_of",
+      "target": "cond.periodontitis_suspect",
+      "props": {}
+    },
+    {
+      "source": "paper.icdas_methods",
+      "relation": "supports",
+      "target": "cond.caries_early",
+      "props": {}
+    },
+    {
+      "source": "paper.perio_diabetes",
+      "relation": "supports",
+      "target": "cond.periodontitis_suspect",
+      "props": {}
+    },
+    {
+      "source": "paper.antibiotic_guidelines",
+      "relation": "supports",
+      "target": "cond.pulpitis_irreversible",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_early",
+      "relation": "recommends",
+      "target": "act.fluoride_toothpaste",
+      "props": {}
+    },
+    {
+      "source": "cond.caries_early",
+      "relation": "recommends",
+      "target": "act.reduce_sugar_freq",
+      "props": {}
+    },
+    {
+      "source": "cond.gingivitis",
+      "relation": "recommends",
+      "target": "act.interdental",
+      "props": {}
+    }
+  ]
+}
