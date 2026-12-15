@@ -1,0 +1,24 @@
+{
+  "dataset": "oral-diseases (Kaggle salmansajid05)",
+  "architecture": "mobilenet_v3_small",
+  "num_classes": 6,
+  "labels": [
+    "Calculus",
+    "Caries",
+    "Gingivitis",
+    "Hypodontia",
+    "Tooth_Discoloration",
+    "Ulcers"
+  ],
+  "img_size": 224,
+  "best_val_acc": 0.8748451053283767,
+  "map_to_kg": {
+    "Calculus": "cond.calculus",
+    "Caries": "cond.caries_moderate",
+    "Gingivitis": "cond.gingivitis",
+    "Ulcers": "cond.oral_ulcer",
+    "Tooth_Discoloration": "cond.tooth_discoloration",
+    "Tooth Discoloration": "cond.tooth_discoloration",
+    "Hypodontia": "cond.hypodontia"
+  }
+}
